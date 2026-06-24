@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Costeño — Cartagena Spanish Study Bot</title>
+<meta name="description" content="Learn Cartagena (costeño) Spanish — flashcards, quizzes, speaking practice, roleplay, grammar." />
+<meta name="theme-color" content="#ff6b5e" />
+<!-- Add-to-home-screen (PWA) on phones -->
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="Costeño" />
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='38' fill='%23ff6b5e'/%3E%3Ctext x='90' y='118' font-size='96' text-anchor='middle' font-family='Segoe UI,sans-serif' fill='white'%3E%F0%9F%8C%B4%3C/text%3E%3C/svg%3E" />
+<style>
+  :root{
+    --coral:#ff6b5e; --coral-d:#e84d40;
+    --teal:#1aa6a0; --teal-d:#0f7d78;
+    --gold:#ffc24b; --gold-d:#f0a921;
+    --navy:#173b4f; --paper:#fff8ee; --ink:#2a2522;
+    --soft:#fff; --line:#ecdfc9; --muted:#7c7368;
+    --good:#2e9e5b; --bad:#e0524a;
+    --shadow:0 6px 22px rgba(23,59,79,.12);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:"Segoe UI",system-ui,-apple-system,sans-serif;
+    background:
+      radial-gradient(1200px 500px at 10% -10%, #ffe6cf 0%, transparent 60%),
+      radial-gradient(900px 500px at 100% 0%, #cfeee9 0%, transparent 55%),
+      var(--paper);
+    color:var(--ink); min-height:100vh; line-height:1.5;
+  }
+  header{
+    background:linear-gradient(120deg,var(--coral),var(--gold) 55%,var(--teal));
+    color:#fff; padding:22px 20px 18px; box-shadow:var(--shadow);
+    position:relative; overflow:hidden;
+  }
+  header h1{font-size:1.55rem; letter-spacing:.3px; display:flex; align-items:center; gap:10px}
+  header p{opacity:.95; font-size:.92rem; margin-top:2px}
+  .flag{font-size:1.3rem}
+  .wrap{max-width:920px; margin:0 auto; padding:0 16px}
+  nav{
+    display:flex; gap:6px; flex-wrap:wrap; max-width:920px; margin:14px auto 0; padding:0 16px;
+  }
+  nav button{
+    border:0; background:#fff; color:var(--navy); font-weight:600; font-size:.86rem;
+    padding:9px 13px; border-radius:11px 11px 0 0; cursor:pointer; box-shadow:var(--shadow);
+    opacity:.72; transition:.15s; display:flex; align-items:center; gap:6px;
+  }
+  nav button:hover{opacity:.95; transform:translateY(-1px)}
+  nav button.active{opacity:1; background:var(--paper); color:var(--coral-d)}
+  main{max-width:920px; margin:0 auto; padding:18px 16px 60px}
+  .card{
+    background:var(--soft); border:1px solid var(--line); border-radius:16px;
+    padding:20px; box-shadow:var(--shadow); margin-bottom:16px;
+  }
+  h2{color:var(--navy); font-size:1.2rem; margin-bottom:4px; display:flex; gap:8px; align-items:center}
+  .sub{color:var(--muted); font-size:.9rem; margin-bottom:14px}
+  .btn{
+    border:0; border-radius:11px; padding:11px 16px; font-weight:700; font-size:.92rem;
+    cursor:pointer; transition:.15s; color:#fff; background:var(--teal); box-shadow:var(--shadow);
+  }
+  .btn:hover{filter:brightness(1.06); transform:translateY(-1px)}
+  .btn.coral{background:var(--coral)} .btn.gold{background:var(--gold-d)}
+  .btn.ghost{background:#fff; color:var(--navy); border:1px solid var(--line); box-shadow:none}
+  .btn:disabled{opacity:.45; cursor:not-allowed; transform:none}
+  .row{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
+  .pill{display:inline-block; background:#fff3df; color:var(--gold-d); border:1px solid var(--gold);
+        border-radius:999px; padding:3px 11px; font-size:.78rem; font-weight:700}
+  .pill.teal{background:#e2f6f4; color:var(--teal-d); border-color:var(--teal)}
+  .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:12px}
+  .deck-tile{
+    background:linear-gradient(135deg,#fff,#fff7ea); border:1px solid var(--line);
+    border-radius:14px; padding:16px; cursor:pointer; transition:.15s;
+  }
+  .deck-tile:hover{transform:translateY(-2px); box-shadow:var(--shadow); border-color:var(--gold)}
+  .deck-tile .emoji{font-size:1.8rem}
+  .deck-tile .t{font-weight:700; color:var(--navy); margin-top:6px}
+  .deck-tile .c{color:var(--muted); font-size:.82rem}
+
+  /* Flashcard */
+  .flash{
+    perspective:1200px; margin:8px auto 14px; max-width:520px;
+  }
+  .flash-inner{
+    position:relative; height:230px; transition:transform .5s; transform-style:preserve-3d; cursor:pointer;
+  }
+  .flash.flip .flash-inner{transform:rotateY(180deg)}
+  .face{
+    position:absolute; inset:0; backface-visibility:hidden; border-radius:18px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;
+    padding:24px; box-shadow:var(--shadow);
+  }
+  .front{background:linear-gradient(135deg,var(--teal),var(--teal-d)); color:#fff}
+  .back{background:linear-gradient(135deg,var(--coral),var(--coral-d)); color:#fff; transform:rotateY(180deg)}
+  .face .es{font-size:1.7rem; font-weight:800}
+  .face .en{font-size:1.4rem; font-weight:800}
+  .face .note{font-size:.86rem; opacity:.95; margin-top:10px; max-width:90%}
+  .face .tap{position:absolute; bottom:12px; font-size:.72rem; opacity:.75}
+  .speak-mini{position:absolute; top:12px; right:14px; background:rgba(255,255,255,.22);
+    border:0; color:#fff; font-size:1.1rem; width:38px; height:38px; border-radius:10px; cursor:pointer}
+  .speak-mini:hover{background:rgba(255,255,255,.38)}
+  .progress{height:8px; background:#eee3cf; border-radius:99px; overflow:hidden; margin:6px 0 2px}
+  .progress > i{display:block; height:100%; background:linear-gradient(90deg,var(--gold),var(--coral)); width:0}
+
+  /* Quiz */
+  .opt{display:block; width:100%; text-align:left; background:#fff; border:2px solid var(--line);
+    border-radius:12px; padding:13px 15px; margin:8px 0; cursor:pointer; font-size:.98rem; font-weight:600; color:var(--ink); transition:.12s}
+  .opt:hover{border-color:var(--teal)}
+  .opt.correct{border-color:var(--good); background:#e9f9ef}
+  .opt.wrong{border-color:var(--bad); background:#fdecea}
+  .opt:disabled{cursor:default}
+
+  /* Conversation / chat */
+  .chat{display:flex; flex-direction:column; gap:10px; max-height:420px; overflow-y:auto; padding:6px 2px 6px}
+  .bubble{max-width:80%; padding:10px 14px; border-radius:16px; font-size:.96rem; position:relative}
+  .bubble.npc{background:#eef6f5; border:1px solid #d4ebe8; align-self:flex-start; border-bottom-left-radius:5px}
+  .bubble.me{background:var(--coral); color:#fff; align-self:flex-end; border-bottom-right-radius:5px}
+  .bubble.sys{background:#fff6e3; border:1px dashed var(--gold); align-self:center; font-size:.84rem; color:var(--gold-d); text-align:center; max-width:95%}
+  .bubble .who{font-size:.7rem; opacity:.7; font-weight:700; margin-bottom:2px}
+  .bubble .play{cursor:pointer; opacity:.6; margin-left:6px}
+  .hintline{font-size:.82rem; color:var(--muted); font-style:italic; margin:4px 2px}
+  .typed{display:flex; gap:8px; margin-top:8px}
+  .typed input{flex:1; border:2px solid var(--line); border-radius:11px; padding:11px 13px; font-size:.95rem}
+  .typed input:focus{outline:0; border-color:var(--teal)}
+
+  /* Listen & speak */
+  .ls-word{font-size:2rem; font-weight:800; color:var(--navy); text-align:center; margin:6px 0}
+  .ls-en{text-align:center; color:var(--muted); margin-bottom:8px}
+  .heard{background:#f7f1e6; border:1px solid var(--line); border-radius:12px; padding:12px; min-height:48px; text-align:center; font-size:1.05rem}
+  .score-good{color:var(--good); font-weight:800}
+  .score-bad{color:var(--bad); font-weight:800}
+
+  /* Lessons */
+  details.lesson{border:1px solid var(--line); border-radius:13px; margin-bottom:10px; background:#fff; overflow:hidden}
+  details.lesson > summary{cursor:pointer; padding:14px 16px; font-weight:700; color:var(--navy); list-style:none; display:flex; justify-content:space-between; align-items:center}
+  details.lesson > summary::-webkit-details-marker{display:none}
+  details.lesson[open] > summary{background:#fbf3e3}
+  .lesson-body{padding:4px 16px 16px}
+  .lesson-body p{margin:8px 0}
+  .drill{background:#eef6f5; border-radius:10px; padding:10px 12px; margin-top:8px}
+  .drill .q{font-weight:600}
+  .drill .a{color:var(--teal-d); margin-top:3px; display:none}
+  .drill.show .a{display:block}
+
+  textarea{width:100%; border:2px solid var(--line); border-radius:12px; padding:12px; font-size:1rem; font-family:inherit; resize:vertical; min-height:90px}
+  textarea:focus{outline:0; border-color:var(--teal)}
+  .feedback{margin-top:10px; padding:12px; border-radius:11px; font-size:.92rem}
+  .feedback.ok{background:#e9f9ef; border:1px solid #b6e6c6}
+  .feedback.no{background:#fff6e3; border:1px solid var(--gold)}
+  .checkitem{display:flex; gap:8px; align-items:center; margin:3px 0}
+  .stat{display:inline-flex; flex-direction:column; align-items:center; background:#fff; border:1px solid var(--line); border-radius:13px; padding:12px 18px; box-shadow:var(--shadow)}
+  .stat b{font-size:1.6rem; color:var(--coral-d)}
+  .stat span{font-size:.78rem; color:var(--muted)}
+  .tip{font-size:.82rem; color:var(--muted)}
+  a.link{color:var(--teal-d); font-weight:600}
+  .hidden{display:none !important}
+  @media(max-width:560px){ header h1{font-size:1.25rem} .face .es{font-size:1.4rem} }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1><span class="flag">🇨🇴</span> Costeño <span style="opacity:.7;font-weight:400;font-size:1rem">· Cartagena Spanish Bot</span></h1>
+    <p>Aprende, entiende, escribe y habla el español de la costa. ¡Dale, mi llave!</p>
+  </div>
+</header>
+
+<nav id="nav"></nav>
+
+<main id="main"></main>
+
+<script>
+/* ============================================================
+   Cartagena Spanish Study Bot — content data
+   Focus: costeño / Caribbean coast Spanish (Cartagena)
+   Level target: "some basics" (A1 → A2/B1)
+   ============================================================ */
+
+/* ---------- VOCAB / PHRASE DECKS ----------
+   Each card: es (Spanish), en (English), note (costeño usage),
+   cat (category), tags. "es" is what gets spoken / quizzed. */
+const DECKS = {
+  saludos: {
+    title: "Saludos y caleta (Greetings & small talk)",
+    emoji: "👋",
+    cards: [
+      { es: "¿Quihúbo?", en: "What's up? / Hey", note: "From '¿Qué hubo?'. The classic costeño greeting. Also '¿Quiay?'", cat: "saludos" },
+      { es: "¿Qué más?", en: "What's up? / How's it going?", note: "Super common all over Colombia. Reply: 'Aquí, bien' / 'Todo bien'.", cat: "saludos" },
+      { es: "¿Cómo está la vaina?", en: "How are things?", note: "'Vaina' = thing/stuff. Casual, very costeño.", cat: "saludos" },
+      { es: "¡Ey, el llave!", en: "Hey, buddy!", note: "'Llave' (key) = close friend on the coast. Also 'llavería'.", cat: "saludos" },
+      { es: "¿Cómo amaneció?", en: "How did you wake up? (Good morning, how are you?)", note: "Warm morning greeting. Reply: 'Amanecí bien, gracias a Dios'.", cat: "saludos" },
+      { es: "Buenas", en: "Hi / Good day", note: "Short for buenos días/tardes. Drop into any shop with this.", cat: "saludos" },
+      { es: "Nos pillamos", en: "See you / Catch you later", note: "Casual goodbye. Also 'nos vemos', 'ahí nos vidrios' (joky).", cat: "saludos" },
+      { es: "Que estés bien", en: "Take care / Be well", note: "Friendly sign-off.", cat: "saludos" },
+    ],
+  },
+  slang: {
+    title: "Jerga costeña (Coast slang)",
+    emoji: "🌴",
+    cards: [
+      { es: "bacano", en: "cool / awesome", note: "'¡Qué bacano!' = How cool! The everyday word for great.", cat: "slang" },
+      { es: "chévere", en: "cool / nice", note: "Pan-Colombian. Safe, friendly, never rude.", cat: "slang" },
+      { es: "una vaina", en: "a thing / a whatchamacallit", note: "The Swiss-army word of the coast. 'Pásame esa vaina.'", cat: "slang" },
+      { es: "el pelao / la pelá", en: "the kid / young guy or girl", note: "Costeño for muchacho/a. 'Ese pelao es mi primo.'", cat: "slang" },
+      { es: "¡Ajá!", en: "So? / And then? / Right", note: "Hugely costeño. Means 'go on', 'so what', or just 'yeah'. Tone is everything.", cat: "slang" },
+      { es: "¡Eche!", en: "Wow! / Come on! (mild surprise)", note: "Soft exclamation, very coast. 'Eche, ¿en serio?'", cat: "slang" },
+      { es: "¡Erda!", en: "Whoa! / Dang!", note: "Stronger surprise. Mild, used constantly. ('Erda manito!')", cat: "slang" },
+      { es: "fresco / fresca", en: "relax / no worries", note: "'Fresco que yo te ayudo' = chill, I'll help you.", cat: "slang" },
+      { es: "estar mamado/a", en: "to be exhausted / fed up", note: "'Estoy mamao' = I'm wiped out. (Note dropped -d: mamao.)", cat: "slang" },
+      { es: "un poco de...", en: "a ton of / a bunch of", note: "Coast usage = MANY, not 'a little'. 'Había un poco de gente' = tons of people.", cat: "slang" },
+      { es: "la costilla", en: "the partner / girlfriend or boyfriend", note: "Affectionate. From the 'rib' (Adam & Eve). 'Vengo con la costilla.'", cat: "slang" },
+      { es: "manito / mani", en: "bro / dude (man)", note: "From 'hermanito'. Friendly address between guys.", cat: "slang" },
+    ],
+  },
+  calle: {
+    title: "En la calle (Out & about)",
+    emoji: "🛵",
+    cards: [
+      { es: "¿Cuánto vale?", en: "How much is it?", note: "More common than '¿cuánto cuesta?' in markets.", cat: "calle" },
+      { es: "¿Me hace una rebajita?", en: "Can you give me a little discount?", note: "Diminutive '-ita' softens it. Bargaining is normal in markets.", cat: "calle" },
+      { es: "¡Está muy caro, mi amor!", en: "That's too expensive, dear!", note: "Vendors and customers say 'mi amor' / 'mi vida' to everyone.", cat: "calle" },
+      { es: "Regáleme uno, porfa", en: "Give me one, please (lit. 'gift me')", note: "'Regalar' = polite way to ask for/buy something. Not literally free.", cat: "calle" },
+      { es: "¿Para dónde va?", en: "Where are you headed?", note: "Taxi/moto drivers ask this. Reply with a landmark.", cat: "calle" },
+      { es: "Déjeme aquí, por favor", en: "Drop me here, please", note: "'Déjeme en la esquina' = at the corner.", cat: "calle" },
+      { es: "¿Tiene sencillo?", en: "Do you have small change?", note: "Carry small bills — 'no tengo sencillo' is a constant.", cat: "calle" },
+      { es: "Un tinto, por favor", en: "A small black coffee, please", note: "'Tinto' = small black coffee (NOT red wine here). Sold everywhere on carts.", cat: "calle" },
+      { es: "Hace un calor del putas", en: "It's blazing hot", note: "Mild-vulgar but everyday on the coast. Softer: 'hace un calor tremendo'.", cat: "calle" },
+      { es: "¿Dónde queda...?", en: "Where is... located?", note: "'¿Dónde queda el baño?' = Where's the bathroom?", cat: "calle" },
+    ],
+  },
+  comida: {
+    title: "Comida costeña (Coast food)",
+    emoji: "🍤",
+    cards: [
+      { es: "la arepa de huevo", en: "fried corn arepa with an egg inside", note: "Iconic coast street food. Best from a fritura cart.", cat: "comida" },
+      { es: "el patacón", en: "fried smashed green plantain", note: "Side with almost everything. 'Con patacón' = with a side of it.", cat: "comida" },
+      { es: "la carimañola", en: "yuca fritter filled with meat or cheese", note: "Breakfast/fritura staple.", cat: "comida" },
+      { es: "el mote de queso", en: "yam & salty cheese soup", note: "Beloved Sucre/Córdoba/coast dish.", cat: "comida" },
+      { es: "el sancocho", en: "hearty meat & root-vegetable stew", note: "Weekend family dish. 'Sancocho de pescado' on the coast.", cat: "comida" },
+      { es: "el raspao", en: "shaved-ice with syrup", note: "Sold from carts. From 'raspado'. Perfect in the heat.", cat: "comida" },
+      { es: "el bollo", en: "boiled corn/yuca dough wrapped in husk", note: "'Bollo'e mazorca', 'bollo limpio'. Eaten with cheese & suero.", cat: "comida" },
+      { es: "el suero costeño", en: "tangy soured cream", note: "Like a salty crème fraîche. Goes on everything.", cat: "comida" },
+      { es: "el corozo", en: "small wild palm fruit (juice)", note: "Tart purple juice, very coast. 'Jugo de corozo'.", cat: "comida" },
+      { es: "¡Provecho!", en: "Enjoy your meal!", note: "Said when you arrive at or leave people who are eating.", cat: "comida" },
+      { es: "Está bien sabroso", en: "It's really tasty", note: "'Sabroso' is the coast's favorite compliment for food.", cat: "comida" },
+    ],
+  },
+  esenciales: {
+    title: "Esenciales (Survival basics)",
+    emoji: "🧭",
+    cards: [
+      { es: "Por favor", en: "Please", note: "Casual: 'porfa'.", cat: "esenciales" },
+      { es: "Muchas gracias", en: "Thank you very much", note: "Reply: 'con gusto' / 'a la orden'.", cat: "esenciales" },
+      { es: "A la orden", en: "At your service / You're welcome / Can I help you?", note: "Heard constantly in shops — both greeting and 'you're welcome'.", cat: "esenciales" },
+      { es: "Disculpe", en: "Excuse me (to get attention / apologize)", note: "Polite opener with strangers.", cat: "esenciales" },
+      { es: "No entendí, ¿me repite?", en: "I didn't get it, can you repeat?", note: "Costeños speak fast and drop s's — you'll use this a lot.", cat: "esenciales" },
+      { es: "¿Puede hablar más despacio?", en: "Can you speak more slowly?", note: "Lifesaver. 'Más despacio, por favor.'", cat: "esenciales" },
+      { es: "Estoy aprendiendo español", en: "I'm learning Spanish", note: "Gets you patience and smiles.", cat: "esenciales" },
+      { es: "¿Cómo se dice... en español?", en: "How do you say... in Spanish?", note: "Your best learning phrase.", cat: "esenciales" },
+      { es: "Soy de Estados Unidos", en: "I'm from the United States", note: "Swap as needed: 'Soy de...'.", cat: "esenciales" },
+      { es: "Necesito ayuda", en: "I need help", note: "Emergency: 'Necesito un médico' = I need a doctor.", cat: "esenciales" },
+    ],
+  },
+  numeros: {
+    title: "Números y plata (Numbers & money)",
+    emoji: "💵",
+    cards: [
+      { es: "uno", en: "one", note: "Before a noun it shortens: 'un tinto', 'una pola'.", cat: "numeros" },
+      { es: "dos", en: "two", note: "'Deme dos.' = Give me two.", cat: "numeros" },
+      { es: "tres", en: "three", cat: "numeros" },
+      { es: "cuatro", en: "four", cat: "numeros" },
+      { es: "cinco", en: "five", cat: "numeros" },
+      { es: "seis", en: "six", cat: "numeros" },
+      { es: "siete", en: "seven", cat: "numeros" },
+      { es: "ocho", en: "eight", cat: "numeros" },
+      { es: "nueve", en: "nine", cat: "numeros" },
+      { es: "diez", en: "ten", cat: "numeros" },
+      { es: "veinte", en: "twenty", note: "treinta (30), cuarenta (40), cincuenta (50).", cat: "numeros" },
+      { es: "cien", en: "one hundred", note: "'cien' alone; 'ciento' in 101+ (ciento veinte).", cat: "numeros" },
+      { es: "mil", en: "one thousand", note: "Prices live here. 'dos mil' = 2,000 pesos.", cat: "numeros" },
+      { es: "una luca", en: "a grand (1,000 pesos)", note: "Slang. 'cinco lucas' = 5,000 pesos. Very common.", cat: "numeros" },
+      { es: "la plata", en: "money (cash)", note: "Everyday Colombian word for money. 'No tengo plata.'", cat: "numeros" },
+      { es: "¿Cuánto es todo?", en: "How much is it all?", note: "Ask for the total at a stall or counter.", cat: "numeros" },
+      { es: "¿Acepta tarjeta?", en: "Do you take card?", note: "Many street vendors are cash-only — ask first.", cat: "numeros" },
+      { es: "Solo tengo efectivo", en: "I only have cash", note: "'efectivo' = cash. Carry small bills.", cat: "numeros" },
+      { es: "¿Me da la cuenta?", en: "Can I get the bill?", note: "At a restaurant. Also 'la cuenta, por favor'.", cat: "numeros" },
+    ],
+  },
+  tiempo: {
+    title: "Hora y días (Time & days)",
+    emoji: "🕒",
+    cards: [
+      { es: "¿Qué hora es?", en: "What time is it?", note: "Reply: 'Son las tres' / 'Es la una'.", cat: "tiempo" },
+      { es: "Son las dos", en: "It's two o'clock", note: "Use 'son las' for 2–12; 'es la una' for 1.", cat: "tiempo" },
+      { es: "y media", en: "half past", note: "'las dos y media' = 2:30.", cat: "tiempo" },
+      { es: "y cuarto", en: "quarter past", note: "'las tres y cuarto' = 3:15.", cat: "tiempo" },
+      { es: "¿A qué hora?", en: "At what time?", note: "'¿A qué hora abren?' = What time do you open?", cat: "tiempo" },
+      { es: "hoy", en: "today", cat: "tiempo" },
+      { es: "mañana", en: "tomorrow (or 'morning')", note: "'mañana' = tomorrow; 'la mañana' = the morning.", cat: "tiempo" },
+      { es: "ayer", en: "yesterday", cat: "tiempo" },
+      { es: "ahora", en: "now", note: "Heads up: on the coast 'ahora' can mean 'later'!", cat: "tiempo" },
+      { es: "ahorita", en: "in a little bit / shortly (vague!)", note: "Famous Colombian elastic time — could be 5 min or 2 hrs. 😅", cat: "tiempo" },
+      { es: "el lunes", en: "Monday", note: "martes, miércoles, jueves, viernes, sábado, domingo.", cat: "tiempo" },
+      { es: "el fin de semana", en: "the weekend", note: "Prime sancocho + rumba time.", cat: "tiempo" },
+      { es: "temprano", en: "early", note: "Opposite: 'tarde' = late.", cat: "tiempo" },
+    ],
+  },
+  direcciones: {
+    title: "Cómo llegar (Directions & transport)",
+    emoji: "🧭",
+    cards: [
+      { es: "¿Cómo llego a...?", en: "How do I get to...?", note: "'¿Cómo llego a Getsemaní?'", cat: "direcciones" },
+      { es: "¿Queda lejos?", en: "Is it far?", note: "Opposite: '¿Queda cerca?' = Is it close?", cat: "direcciones" },
+      { es: "a la derecha", en: "to the right", cat: "direcciones" },
+      { es: "a la izquierda", en: "to the left", cat: "direcciones" },
+      { es: "derecho / recto", en: "straight ahead", note: "'Siga derecho' = Keep going straight.", cat: "direcciones" },
+      { es: "la esquina", en: "the corner", note: "'En la esquina' = on the corner.", cat: "direcciones" },
+      { es: "la cuadra", en: "the block", note: "'a dos cuadras' = two blocks away.", cat: "direcciones" },
+      { es: "Voltee a la derecha", en: "Turn right", note: "'Voltee a la izquierda' = Turn left.", cat: "direcciones" },
+      { es: "el mototaxi", en: "motorcycle taxi", note: "Cheap & fast on the coast. Agree the price first.", cat: "direcciones" },
+      { es: "la buseta", en: "the small city bus", note: "Wave it down; pay the conductor.", cat: "direcciones" },
+      { es: "a pie", en: "on foot / walking", note: "'Voy a pie' = I'm walking.", cat: "direcciones" },
+      { es: "la muralla", en: "the old city wall", note: "Cartagena landmark. Great for sunset.", cat: "direcciones" },
+      { es: "la Torre del Reloj", en: "the Clock Tower", note: "The main gate to the walled city — a key reference point.", cat: "direcciones" },
+      { es: "Estoy perdido", en: "I'm lost", note: "Woman says 'perdida'. Add 'me puede ayudar?'.", cat: "direcciones" },
+    ],
+  },
+  emergencias: {
+    title: "Emergencias y salud (Emergencies & health)",
+    emoji: "🚑",
+    cards: [
+      { es: "¡Ayuda!", en: "Help!", note: "Also '¡Socorro!' for serious danger.", cat: "emergencias" },
+      { es: "Es una emergencia", en: "It's an emergency", note: "Colombia's emergency number is 123.", cat: "emergencias" },
+      { es: "Llame a la policía", en: "Call the police", note: "'Llame una ambulancia' = Call an ambulance.", cat: "emergencias" },
+      { es: "Necesito un médico", en: "I need a doctor", note: "'Necesito un doctor' also works.", cat: "emergencias" },
+      { es: "Me siento mal", en: "I feel sick / unwell", cat: "emergencias" },
+      { es: "Me duele aquí", en: "It hurts here", note: "Point and say it. 'Me duele la cabeza' = my head hurts.", cat: "emergencias" },
+      { es: "la droguería", en: "the pharmacy", note: "Colombia says 'droguería' more than 'farmacia'.", cat: "emergencias" },
+      { es: "Soy alérgico a...", en: "I'm allergic to...", note: "Woman: 'alérgica'. '...a la penicilina / al maní.'", cat: "emergencias" },
+      { es: "Me robaron", en: "I got robbed", note: "Stay calm, hand over phone/cash — things, not life.", cat: "emergencias" },
+      { es: "Perdí mi pasaporte", en: "I lost my passport", note: "Swap: 'mi celular' (phone), 'mi billetera' (wallet).", cat: "emergencias" },
+      { es: "¿Dónde hay un hospital?", en: "Where is there a hospital?", cat: "emergencias" },
+      { es: "Llame a mi hotel", en: "Call my hotel", note: "Useful if you need help getting back.", cat: "emergencias" },
+    ],
+  },
+  noche: {
+    title: "Rumba y champeta (Nightlife & music)",
+    emoji: "🎶",
+    cards: [
+      { es: "la champeta", en: "champeta (Cartagena's Afro-Caribbean music & dance)", note: "The sound of the city. Born in Cartagena's barrios.", cat: "noche" },
+      { es: "el pico", en: "the giant street sound-system", note: "Towering speaker walls that blast champeta at parties.", cat: "noche" },
+      { es: "la rumba", en: "the party / going out", note: "'la rumba estuvo buena' = the party was great.", cat: "noche" },
+      { es: "¡Vamos a rumbear!", en: "Let's go party!", note: "'rumbear' = to party. Core coast verb. 🎉", cat: "noche" },
+      { es: "¿Quieres bailar?", en: "Do you want to dance?", note: "On the coast, everyone dances. Just go for it.", cat: "noche" },
+      { es: "una pola", en: "a beer", note: "'pola' = beer (Colombian). Also 'una fría' = a cold one.", cat: "noche" },
+      { es: "el guaro", en: "aguardiente (anise liquor)", note: "Slang for aguardiente, Colombia's party shot.", cat: "noche" },
+      { es: "¡Salud!", en: "Cheers!", note: "Raise your glass. 'Salud!'", cat: "noche" },
+      { es: "¡Qué nota!", en: "How cool! / Awesome!", note: "Excited approval. 'Esa canción es una nota.'", cat: "noche" },
+      { es: "está prendida la fiesta", en: "the party's lit / popping", note: "'prendido/a' = lively, on fire.", cat: "noche" },
+      { es: "la discoteca", en: "the nightclub", note: "Also 'el estadero' = open-air dance/drink spot.", cat: "noche" },
+      { es: "el vallenato", en: "vallenato (accordion folk music)", note: "Caribbean Colombia's other big sound, alongside champeta & salsa.", cat: "noche" },
+    ],
+  },
+};
+
+/* ---------- GRAMMAR / ACCENT LESSONS ---------- */
+const LESSONS = [
+  {
+    id: "acento",
+    title: "The costeño accent: where the s goes to die",
+    body: [
+      "The single biggest reason Cartagena Spanish sounds different is what happens to the letter **s** at the end of a syllable. Costeños **aspirate it** (turn it into a soft 'h') or **drop it entirely**.",
+      "• 'los costeños' → sounds like **'loh costeño'**",
+      "• '¿Cómo estás?' → **'¿Cómo etá?'**",
+      "• 'las casas' → **'lah casa'**",
+      "• 'más o menos' → **'máh o meno'**",
+      "You don't have to *do* this to be understood — but you must **train your ear for it**, or fast street Spanish will sound like a blur. Listen for the rhythm, not every consonant.",
+      "Final **-d** and **-r** also soften: 'mamado' → 'mamao', 'comer' → 'comé', 'verdad' → 'verdá'.",
+    ],
+    drill: [
+      { q: "A vendor says 'do' mil peso'. How much does she mean?", a: "dos mil pesos (2,000) — the s's are dropped" },
+      { q: "You hear '¿qué má?'. What's the full phrase?", a: "¿Qué más? — a greeting, 'what's up?'" },
+    ],
+  },
+  {
+    id: "tu-usted",
+    title: "Tú vs. usted on the coast",
+    body: [
+      "Unlike the Andean interior (Bogotá, Medellín) where people use **usted** even with close friends, the coast leans warmly on **tú**.",
+      "• With friends, family, kids, peers → **tú**: '¿Tú qué quieres?'",
+      "• With elders, officials, or to show respect → **usted**: '¿Usted cómo está?'",
+      "Note: Cartagena does **not** use 'voseo' (the 'vos' form) — that's more Antioquia/Valle/other regions. Stick with tú/usted here.",
+      "Pet names replace names constantly: **mi amor, mi vida, mi reina, mi rey, corazón** — used with strangers of any age. It's friendliness, not flirting.",
+    ],
+    drill: [
+      { q: "You're buying fruit from an older woman. Tú or usted?", a: "usted is the safe, respectful default — though many will tú you back warmly" },
+      { q: "Translate informally: 'What do you want to eat?'", a: "¿Qué quieres comer? (tú) — or '¿Tú qué vas a comer?'" },
+    ],
+  },
+  {
+    id: "ser-estar",
+    title: "Ser vs. estar (the eternal struggle)",
+    body: [
+      "Both mean 'to be', but:",
+      "• **Ser** = identity, origin, permanent traits. 'Soy de Cartagena.' 'Ella es alta.' 'Es lunes.'",
+      "• **Estar** = location, temporary states, feelings. 'Estoy cansado.' 'Estamos en Getsemaní.' '¿Cómo estás?'",
+      "Coast shortcut you'll hear: **'estar mamao'** (estar) = to be worn out; **'ser bacano'** (ser) = to be a cool person.",
+      "Quick test: if it can change tomorrow (mood, location), reach for **estar**. If it defines what something *is*, reach for **ser**.",
+    ],
+    drill: [
+      { q: "'I am in Bocagrande.' — ser or estar?", a: "Estoy en Bocagrande (estar — location)" },
+      { q: "'The food is tasty.' — ser or estar?", a: "La comida está sabrosa (estar — a tasted state). 'Es sabrosa' also heard for a general trait." },
+    ],
+  },
+  {
+    id: "presente",
+    title: "Present tense survival kit",
+    body: [
+      "Three workhorse verbs, present tense (tú/you):",
+      "• **querer** (to want): yo quiero, tú quieres → 'Quiero un tinto.'",
+      "• **ir** (to go): yo voy, tú vas → 'Voy para la playa.' (Coast says 'voy *para*' not always 'voy a'.)",
+      "• **tener** (to have): yo tengo, tú tienes → '¿Tienes sencillo?'",
+      "Combo for the near future: **ir a + verb** → 'Voy a comer' (I'm going to eat). On the coast: 'Voy a comé.'",
+      "Politeness upgrade: **'quisiera'** instead of 'quiero' = 'I would like' (softer in shops).",
+    ],
+    drill: [
+      { q: "Say 'I want two arepas de huevo.'", a: "Quiero dos arepas de huevo." },
+      { q: "Say 'I'm going to the Old City.'", a: "Voy para la Ciudad Vieja / Voy al Centro Histórico." },
+    ],
+  },
+  {
+    id: "preguntas",
+    title: "Asking questions like a local",
+    body: [
+      "Keep questions short — costeños do.",
+      "• ¿Qué? (what) ¿Quién? (who) ¿Dónde? (where) ¿Cuándo? (when) ¿Por qué? (why) ¿Cuánto? (how much) ¿Cómo? (how)",
+      "• '¿Dónde queda...?' beats '¿Dónde está...?' for asking *where a place is*.",
+      "• '¿Cuánto vale?' beats '¿Cuánto cuesta?' in markets.",
+      "• '¿Qué hora es?' = What time is it? Reply: 'Son las tres.'",
+      "Costeño softeners: add **'pues'** or **'ve'** — '¿Y eso pues?', 'Ven acá, ve.'",
+    ],
+    drill: [
+      { q: "Ask where the bathroom is.", a: "¿Dónde queda el baño?" },
+      { q: "Ask a moto driver how much to the Clock Tower.", a: "¿Cuánto vale hasta la Torre del Reloj?" },
+    ],
+  },
+];
+
+/* ---------- CONVERSATION SCENARIOS (offline roleplay engine) ----------
+   Each scenario is a small branching script. The "bot" plays the NPC.
+   User picks a reply (guided) OR types freely (matched by keywords). */
+const SCENARIOS = {
+  mercado: {
+    title: "🥭 En el mercado de Bazurto",
+    intro: "You walk up to a fruit stall. The vendor (la casera) greets you.",
+    npcName: "Casera",
+    start: "saludo",
+    nodes: {
+      saludo: {
+        npc: "¡A la orden, mi amor! ¿Qué va a llevar hoy?",
+        hint: "She's asking what you'll take. Try greeting + asking the price of mango.",
+        options: [
+          { text: "Buenas. ¿A cómo el mango?", next: "precio", keywords: ["mango", "cuánto", "cómo", "vale", "precio", "buenas"] },
+          { text: "Solo estoy mirando, gracias.", next: "mirando", keywords: ["mirando", "solo", "gracias", "nada"] },
+        ],
+      },
+      precio: {
+        npc: "El mango está a mil el montoncito, fresquecito. ¿Le doy dos?",
+        hint: "1,000 pesos per little pile. Try bargaining for a discount.",
+        options: [
+          { text: "¿Me hace una rebajita?", next: "rebaja", keywords: ["rebaja", "rebajita", "descuento", "barato", "menos"] },
+          { text: "Listo, deme dos montoncitos.", next: "cierre", keywords: ["listo", "deme", "dos", "llevo", "sí", "dale"] },
+        ],
+      },
+      rebaja: {
+        npc: "¡Ay, mi vida! Bueno... le dejo los dos en mil quinientos. ¡Porque usted me cae bien!",
+        hint: "She offers 2 piles for 1,500. Close the deal.",
+        options: [
+          { text: "¡Bacano! Deme dos, porfa.", next: "cierre", keywords: ["bacano", "deme", "listo", "dale", "sí", "llevo"] },
+        ],
+      },
+      mirando: {
+        npc: "Tranquilo, mi rey. Mire con confianza. Si necesita algo, aquí estoy.",
+        hint: "She says feel free to look. Thank her and ask about something.",
+        options: [
+          { text: "Gracias. ¿Y esta fruta qué es?", next: "precio", keywords: ["qué es", "fruta", "esta", "gracias"] },
+        ],
+      },
+      cierre: {
+        npc: "¡Listo, mi amor! Aquí tiene. ¡Que disfrute, provecho! 🥭",
+        hint: "Deal done! You can end here.",
+        options: [],
+        done: true,
+      },
+    },
+  },
+  taxi: {
+    title: "🚕 Tomando un taxi",
+    intro: "You flag a taxi outside the walled city.",
+    npcName: "Taxista",
+    start: "saludo",
+    nodes: {
+      saludo: {
+        npc: "Buenas, ¿para dónde va, mi llave?",
+        hint: "He asks where you're going. Tell him Bocagrande.",
+        options: [
+          { text: "Para Bocagrande, por favor.", next: "precio", keywords: ["bocagrande", "para", "playa", "hotel"] },
+        ],
+      },
+      precio: {
+        npc: "Hasta Bocagrande le sale en quince mil, mi amor.",
+        hint: "He says 15,000 pesos. Ask if that's the final price or agree.",
+        options: [
+          { text: "¿Quince? ¿No me hace rebajita?", next: "rebaja", keywords: ["rebaja", "caro", "mucho", "menos", "no"] },
+          { text: "Listo, vamos.", next: "viaje", keywords: ["listo", "vamos", "dale", "sí", "bien"] },
+        ],
+      },
+      rebaja: {
+        npc: "Uy, con este tráfico... bueno, déjelo en doce mil y arrancamos.",
+        hint: "He drops to 12,000. Agree and go.",
+        options: [
+          { text: "Dale, doce mil. Vamos.", next: "viaje", keywords: ["dale", "doce", "vamos", "listo", "sí"] },
+        ],
+      },
+      viaje: {
+        npc: "Listo. Póngase cómodo. ¿Primera vez en Cartagena?",
+        hint: "Small talk! Tell him yes / that you love the city.",
+        options: [
+          { text: "Sí, me encanta la ciudad.", next: "cierre", keywords: ["sí", "encanta", "bonita", "primera", "linda"] },
+        ],
+      },
+      cierre: {
+        npc: "¡La Heroica es bella, mi llave! Cualquier cosa, aquí tiene mi número. ¡Bienvenido! 🌊",
+        hint: "Nice chat! You can end here.",
+        options: [],
+        done: true,
+      },
+    },
+  },
+  restaurante: {
+    title: "🍽️ En el restaurante",
+    intro: "You sit down at a coast seafood spot. The waiter comes over.",
+    npcName: "Mesero",
+    start: "saludo",
+    nodes: {
+      saludo: {
+        npc: "Buenas tardes, ¡bienvenido! ¿Algo de tomar para empezar?",
+        hint: "He asks what you'd like to drink. Ask for a corozo juice.",
+        options: [
+          { text: "Un jugo de corozo, por favor.", next: "comida", keywords: ["jugo", "corozo", "limonada", "agua", "cerveza", "tomar"] },
+        ],
+      },
+      comida: {
+        npc: "¡Buena elección! ¿Y para comer? Hoy el pescado frito está muy bueno.",
+        hint: "He recommends the fried fish. Order it, or ask what it comes with.",
+        options: [
+          { text: "¿Con qué viene el pescado?", next: "guarnicion", keywords: ["con qué", "viene", "acompaña", "guarnición"] },
+          { text: "Tráigame el pescado frito, porfa.", next: "cierre", keywords: ["pescado", "tráigame", "quiero", "ese", "frito"] },
+        ],
+      },
+      guarnicion: {
+        npc: "Viene con arroz de coco, patacón y ensaladita. ¡Una delicia!",
+        hint: "Coconut rice, patacón, and salad. Order it.",
+        options: [
+          { text: "¡Suena bacano! Deme ese.", next: "cierre", keywords: ["bacano", "deme", "ese", "quiero", "listo", "suena"] },
+        ],
+      },
+      cierre: {
+        npc: "¡De una! Ya se lo traigo. ¡Provecho, mi amor! 🐟",
+        hint: "Order's in. You can end here.",
+        options: [],
+        done: true,
+      },
+    },
+  },
+  rumba: {
+    title: "🎶 Una noche de champeta",
+    intro: "You're at an open-air spot in Getsemaní. Someone next to you starts chatting.",
+    npcName: "Pelao",
+    start: "saludo",
+    nodes: {
+      saludo: {
+        npc: "¡Eche, qué nota esta champeta! ¿Te gusta?",
+        hint: "He loves this champeta song. Say yes and that you love the vibe.",
+        options: [
+          { text: "¡Sí! Me encanta el ambiente.", next: "tomar", keywords: ["sí", "encanta", "ambiente", "nota", "bacano", "gusta"] },
+          { text: "No la conocía, ¿qué es champeta?", next: "explica", keywords: ["no", "qué es", "conocía", "champeta"] },
+        ],
+      },
+      explica: {
+        npc: "¡Erda! La champeta es lo nuestro, música de Cartagena. ¡Toca bailar! ¿Una pola?",
+        hint: "He offers you a beer. Accept it.",
+        options: [
+          { text: "¡Dale, una pola!", next: "salud", keywords: ["dale", "pola", "sí", "cerveza", "fría", "bueno"] },
+        ],
+      },
+      tomar: {
+        npc: "¡Bacano! ¿Te provoca una pola fría mientras suena el pico?",
+        hint: "He offers a cold beer. Accept and say cheers.",
+        options: [
+          { text: "¡Claro! Una pola. ¡Salud!", next: "salud", keywords: ["claro", "pola", "salud", "sí", "dale"] },
+        ],
+      },
+      salud: {
+        npc: "¡Salud, mi llave! Oye... ¿te animas a bailar?",
+        hint: "He asks if you'll dance. Say yes but that you're still learning.",
+        options: [
+          { text: "¡De una! Pero estoy aprendiendo.", next: "cierre", keywords: ["de una", "sí", "dale", "aprendiendo", "bailar", "claro"] },
+        ],
+      },
+      cierre: {
+        npc: "¡Fresco que yo te enseño! Aquí nadie juzga. ¡Vamos a gozá, mani! 🕺",
+        hint: "He'll teach you — no judgment. ¡A gozar! You can end here.",
+        options: [],
+        done: true,
+      },
+    },
+  },
+};
+
+/* ---------- WRITING PROMPTS ---------- */
+const WRITING = [
+  {
+    prompt: "Write a short text greeting a Cartagena friend and asking how they are.",
+    hints: ["Use a costeño greeting like '¿Quihúbo?' or '¿Qué más?'", "Try 'el llave' or a pet name", "Keep it casual"],
+    sample: "¡Quihúbo, llave! ¿Qué más? ¿Cómo va todo por allá? Espero que estés bien. 🌴",
+    check: [
+      { has: ["quihúbo", "qué más", "quiay", "buenas", "hola"], msg: "Has a greeting" },
+      { has: ["cómo", "qué tal", "bien", "todo"], msg: "Asks how they are" },
+    ],
+  },
+  {
+    prompt: "Order at a juice cart: ask the price of a corozo juice and request a small discount.",
+    hints: ["'¿Cuánto vale...?' for price", "'¿Me hace una rebajita?' to bargain", "Be polite — 'por favor'"],
+    sample: "Buenas. ¿Cuánto vale el jugo de corozo? ¿Me hace una rebajita, porfa?",
+    check: [
+      { has: ["cuánto", "vale", "cuesta", "cómo"], msg: "Asks the price" },
+      { has: ["rebaj", "descuento", "barato", "menos"], msg: "Asks for a discount" },
+    ],
+  },
+  {
+    prompt: "Tell someone you're learning Spanish and ask them to speak more slowly.",
+    hints: ["'Estoy aprendiendo español'", "'¿Puede hablar más despacio?'", "Add 'por favor'"],
+    sample: "Disculpe, estoy aprendiendo español. ¿Puede hablar más despacio, por favor?",
+    check: [
+      { has: ["aprendiendo", "aprendo", "estudiando", "español"], msg: "Says you're learning" },
+      { has: ["despacio", "lento", "repite", "repetir"], msg: "Asks for slower/repeat" },
+    ],
+  },
+  {
+    prompt: "Ask a stranger how to get to the Clock Tower and whether it's far.",
+    hints: ["'¿Cómo llego a...?'", "'la Torre del Reloj'", "'¿Queda lejos?'"],
+    sample: "Disculpe, ¿cómo llego a la Torre del Reloj? ¿Queda lejos de aquí?",
+    check: [
+      { has: ["cómo llego", "dónde queda", "cómo voy", "dónde está"], msg: "Asks how to get there" },
+      { has: ["lejos", "cerca", "cuánto", "caminando"], msg: "Asks about distance" },
+    ],
+  },
+  {
+    prompt: "There's an emergency: say you need a doctor and ask where there's a hospital.",
+    hints: ["'Necesito un médico'", "'¿Dónde hay un hospital?'", "Stay clear and simple"],
+    sample: "¡Ayuda! Necesito un médico. ¿Dónde hay un hospital?",
+    check: [
+      { has: ["médico", "doctor", "ayuda", "ambulancia"], msg: "Asks for medical help" },
+      { has: ["hospital", "dónde", "droguería", "clínica"], msg: "Asks where to go" },
+    ],
+  },
+  {
+    prompt: "Describe your favorite costeño food and why you like it (2–3 sentences).",
+    hints: ["'Mi comida favorita es...'", "Use 'sabroso/a' and 'me gusta porque...'", "Try a real dish: arepa de huevo, sancocho, patacón"],
+    sample: "Mi comida favorita es la arepa de huevo. Me gusta porque es bien sabrosa y crocante. ¡La como en el desayuno!",
+    check: [
+      { has: ["favorita", "gusta", "encanta"], msg: "States a preference" },
+      { has: ["porque", "ya que", "sabros", "rica", "buena"], msg: "Gives a reason" },
+    ],
+  },
+];
+
+</script>
+<script>
+/* ===================== state & helpers ===================== */
+const LS_KEY = "costeno_progress_v1";
+const store = JSON.parse(localStorage.getItem(LS_KEY) || "{}");
+store.seen ??= {};        // card es -> box level (Leitner 1..5)
+store.quizCorrect ??= 0;
+store.quizTotal ??= 0;
+store.streakDays ??= 0;
+store.lastDay ??= null;
+store.spoken ??= 0;       // listen&speak attempts passed
+store.apiKey ??= "";
+store.voiceURI ??= "";    // chosen TTS voice (per device)
+store.rate ??= 0.85;      // default speaking rate (lower = clearer)
+function save(){ localStorage.setItem(LS_KEY, JSON.stringify(store)); }
+
+// streak bookkeeping
+(function(){
+  const today = new Date().toISOString().slice(0,10);
+  if(store.lastDay !== today){
+    const y = new Date(Date.now()-864e5).toISOString().slice(0,10);
+    store.streakDays = (store.lastDay===y) ? store.streakDays+1 : 1;
+    store.lastDay = today; save();
+  }
+})();
+
+const $ = (s,el=document)=>el.querySelector(s);
+const allCards = () => Object.values(DECKS).flatMap(d=>d.cards);
+const shuffle = a => a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
+function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+
+/* ---- speech: text-to-speech (clear Spanish voice) ---- */
+let esVoice = null;
+function spanishVoices(){
+  if(!("speechSynthesis" in window)) return [];
+  return speechSynthesis.getVoices().filter(v=>/^es/i.test(v.lang));
+}
+// Higher score = clearer / more costeño. Prefers Colombian & high-fidelity
+// "Natural"/"Online"/Google voices; mild penalty for Castilian (theta) accent.
+function rankVoice(v){
+  const n = (v.name||"") + " " + (v.lang||"");
+  let s = 0;
+  if(/es-CO|es_CO/i.test(v.lang)) s += 60;
+  if(/colombia/i.test(n)) s += 60;
+  if(/natural|online/i.test(n)) s += 35;   // MS Edge "Online (Natural)" — very clear
+  if(/google/i.test(n)) s += 25;           // Google Spanish — clear
+  if(/es-US|es-419|es-MX/i.test(v.lang)) s += 18; // neutral Latin American
+  if(/^es/i.test(v.lang)) s += 8;
+  if(/es-ES/i.test(v.lang)) s -= 6;        // Spain accent (c/z = "th") — less ideal for the coast
+  return s;
+}
+function pickVoice(){
+  const vs = spanishVoices();
+  if(store.voiceURI){
+    const saved = vs.find(v=>v.voiceURI===store.voiceURI);
+    if(saved){ esVoice = saved; return; }
+  }
+  esVoice = vs.slice().sort((a,b)=>rankVoice(b)-rankVoice(a))[0] || null;
+}
+pickVoice();
+if(typeof speechSynthesis!=="undefined") speechSynthesis.onvoiceschanged = ()=>{
+  pickVoice();
+  if(document.getElementById("voiceSel")) populateVoiceSelect();
+};
+function speak(text, rate){
+  if(!("speechSynthesis" in window)) return;
+  if(!esVoice) pickVoice();
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = esVoice?.lang || "es-MX"; if(esVoice) u.voice = esVoice;
+  u.rate = rate ?? store.rate;   // default to the user's clarity setting
+  u.pitch = 1;
+  speechSynthesis.speak(u);
+}
+
+/* ===================== navigation ===================== */
+const TABS = [
+  ["inicio","🏠 Inicio"],
+  ["flash","🃏 Flashcards"],
+  ["quiz","✅ Quiz"],
+  ["habla","🎤 Escuchar y hablar"],
+  ["chat","💬 Conversación"],
+  ["gram","📘 Gramática"],
+  ["escribir","✍️ Escribir"],
+];
+let current = "inicio";
+function renderNav(){
+  $("#nav").innerHTML = TABS.map(([id,label])=>
+    `<button data-tab="${id}" class="${id===current?'active':''}">${label}</button>`).join("");
+  $("#nav").querySelectorAll("button").forEach(b=>b.onclick=()=>{current=b.dataset.tab; renderNav(); route();});
+}
+function route(){
+  speechSynthesis?.cancel();
+  ({inicio:viewInicio, flash:viewFlashDecks, quiz:viewQuiz, habla:viewHabla,
+    chat:viewChatPick, gram:viewGram, escribir:viewEscribir}[current])();
+}
+
+/* ===================== INICIO ===================== */
+function viewInicio(){
+  const learned = Object.values(store.seen).filter(b=>b>=3).length;
+  const total = allCards().length;
+  const acc = store.quizTotal? Math.round(100*store.quizCorrect/store.quizTotal):0;
+  $("#main").innerHTML = `
+    <div class="card">
+      <h2>¡Buenas! 🌴 Welcome back</h2>
+      <p class="sub">Your Cartagena Spanish home base — pick up where you left off.</p>
+      <div class="row" style="gap:12px">
+        <div class="stat"><b>🔥 ${store.streakDays}</b><span>day streak</span></div>
+        <div class="stat"><b>${learned}/${total}</b><span>words learned</span></div>
+        <div class="stat"><b>${acc}%</b><span>quiz accuracy</span></div>
+        <div class="stat"><b>${store.spoken}</b><span>phrases spoken</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>How to use this bot</h2>
+      <p class="sub">A suggested daily loop (≈15 min):</p>
+      <ol style="margin-left:18px; line-height:1.9">
+        <li><b>🃏 Flashcards</b> — learn 8–10 new words/phrases, tap 🔊 to hear them.</li>
+        <li><b>✅ Quiz</b> — test what stuck.</li>
+        <li><b>🎤 Escuchar y hablar</b> — say each phrase out loud; the bot grades your pronunciation.</li>
+        <li><b>💬 Conversación</b> — roleplay a market, taxi, or restaurant scene.</li>
+        <li><b>📘 Gramática</b> + <b>✍️ Escribir</b> — one lesson + one writing task.</li>
+      </ol>
+      <div class="row" style="margin-top:12px">
+        <button class="btn coral" onclick="go('flash')">Start with flashcards →</button>
+        <button class="btn ghost" onclick="go('chat')">Jump into a conversation</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>🔊 Bot voice & clarity</h2>
+      <p class="sub">Pick the clearest Spanish voice on this device. Tip: in <b>Microsoft Edge</b> you'll find lifelike "Online (Natural)" voices — including Colombian ones — that sound much clearer.</p>
+      <label class="tip" style="display:block;margin-bottom:4px">Voice</label>
+      <div class="typed" style="margin-top:0">
+        <select id="voiceSel" style="flex:1;border:2px solid var(--line);border-radius:11px;padding:11px 13px;font-size:.95rem;background:#fff" onchange="setVoice()"></select>
+        <button class="btn gold" onclick="testVoice()">🔊 Test</button>
+      </div>
+      <label class="tip" style="display:block;margin:12px 0 4px">Speaking speed: <b id="rateLbl">${store.rate.toFixed(2)}×</b> <span style="opacity:.7">(lower = clearer)</span></label>
+      <input type="range" min="0.6" max="1.1" step="0.05" value="${store.rate}" style="width:100%" oninput="setRate(this.value)">
+      <p class="tip" id="voiceTip" style="margin-top:8px"></p>
+    </div>
+    <div class="card">
+      <h2>📱 Study on your phone</h2>
+      <p class="sub">This whole bot is one file that runs in any phone browser — works offline once loaded. Two ways to carry it:</p>
+      <ol style="margin-left:18px;line-height:1.8">
+        <li><b>Quick (today):</b> Put <code>costeno.html</code> in your Google Drive / iCloud / email it to yourself, open it on your phone, then <b>Add to Home Screen</b> — it gets an icon and opens full-screen like an app.</li>
+        <li><b>Best (a link from anywhere):</b> host the file free (Netlify Drop, GitHub Pages) and bookmark the URL. Ask me and I'll walk you through it step by step.</li>
+      </ol>
+      <p class="tip" style="margin-top:8px">On iPhone use <b>Safari</b> → Share → Add to Home Screen. On Android use <b>Chrome</b> → ⋮ → Add to Home screen / Install.</p>
+    </div>
+    <div class="card">
+      <h2>🤖 Optional: connect an AI tutor</h2>
+      <p class="sub">The conversation mode works fully offline with scripted Cartagena scenes. Want <b>free-form</b> chat that corrects your Spanish? Paste an Anthropic API key (stored only in this browser).</p>
+      <div class="typed">
+        <input id="apiKey" type="password" placeholder="sk-ant-... (optional)" value="${esc(store.apiKey||"")}">
+        <button class="btn" onclick="saveKey()">Save</button>
+      </div>
+      <p class="tip" style="margin-top:8px">${store.apiKey? "✅ Key saved — free-chat enabled in Conversación.":"No key = scripted roleplays only (still great practice)."} Get one at <span class="link">console.anthropic.com</span>.</p>
+    </div>
+    ${("speechSynthesis" in window)?"":`<div class="card"><b>⚠️ Heads up:</b> your browser doesn't support speech. Listen & Speak need Chrome/Edge.</div>`}
+  `;
+  populateVoiceSelect();
+}
+function go(t){current=t; renderNav(); route();}
+function saveKey(){ store.apiKey = $("#apiKey").value.trim(); save(); viewInicio(); }
+
+/* voice picker */
+function populateVoiceSelect(){
+  const sel = $("#voiceSel"); if(!sel) return;
+  const vs = spanishVoices().slice().sort((a,b)=>rankVoice(b)-rankVoice(a));
+  const tip = $("#voiceTip");
+  if(!vs.length){
+    sel.innerHTML = `<option>No Spanish voices found on this device</option>`;
+    if(tip) tip.innerHTML = "⚠️ Your browser has no Spanish voice installed. <b>Chrome</b> or <b>Edge</b> include them; on Windows you can add voices in Settings → Time & Language → Speech.";
+    return;
+  }
+  const chosen = store.voiceURI || (esVoice && esVoice.voiceURI) || vs[0].voiceURI;
+  sel.innerHTML = vs.map(v=>{
+    const star = rankVoice(v) >= 60 ? "⭐ " : "";
+    return `<option value="${esc(v.voiceURI)}" ${v.voiceURI===chosen?"selected":""}>${star}${esc(v.name)} (${esc(v.lang)})</option>`;
+  }).join("");
+  if(tip){
+    const co = vs.some(v=>/es-CO|colombia/i.test(v.name+v.lang));
+    tip.innerHTML = co ? "✅ A Colombian voice is available — ⭐ marks the clearest picks."
+      : "No Colombian voice here, so a neutral Latin-American voice is selected. ⭐ marks the clearest. For Colombian voices, try Microsoft Edge.";
+  }
+}
+function setVoice(){
+  const sel = $("#voiceSel"); if(!sel) return;
+  store.voiceURI = sel.value; save(); pickVoice(); testVoice();
+}
+function testVoice(){ speak("¡Quihúbo, mi llave! Así sueno yo. ¿Vamos a estudiar español costeño?"); }
+function setRate(v){
+  store.rate = parseFloat(v); save();
+  const lbl = $("#rateLbl"); if(lbl) lbl.textContent = store.rate.toFixed(2)+"×";
+  speak("Más o menos, así.");
+}
+
+/* ===================== FLASHCARDS ===================== */
+function viewFlashDecks(){
+  $("#main").innerHTML = `
+    <div class="card">
+      <h2>🃏 Flashcards</h2>
+      <p class="sub">Pick a deck. Tap a card to flip, 🔊 to hear it spoken (costeño-friendly slow rate).</p>
+      <div class="grid">
+        ${Object.entries(DECKS).map(([k,d])=>`
+          <div class="deck-tile" onclick="startDeck('${k}')">
+            <div class="emoji">${d.emoji}</div>
+            <div class="t">${esc(d.title)}</div>
+            <div class="c">${d.cards.length} cards</div>
+          </div>`).join("")}
+        <div class="deck-tile" onclick="startDeck('__all')" style="background:linear-gradient(135deg,#e2f6f4,#fff)">
+          <div class="emoji">🎲</div><div class="t">Mezcla total</div><div class="c">All ${allCards().length} cards, shuffled</div>
+        </div>
+      </div>
+    </div>`;
+}
+let fdeck=[], fidx=0;
+function startDeck(k){
+  fdeck = k==="__all"? shuffle(allCards()) : DECKS[k].cards.slice();
+  fidx=0; renderFlash();
+}
+function renderFlash(){
+  const c = fdeck[fidx];
+  const pct = Math.round(100*(fidx)/fdeck.length);
+  $("#main").innerHTML = `
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <button class="btn ghost" onclick="viewFlashDecks()">← Decks</button>
+        <span class="pill teal">${fidx+1} / ${fdeck.length}</span>
+      </div>
+      <div class="progress" style="margin-top:12px"><i style="width:${pct}%"></i></div>
+      <div class="flash" id="flash">
+        <div class="flash-inner" onclick="flip()">
+          <div class="face front">
+            <button class="speak-mini" onclick="event.stopPropagation();speak(${JSON.stringify(c.es)})">🔊</button>
+            <div class="es">${esc(c.es)}</div>
+            <div class="tap">tap to flip · 🔊 to listen</div>
+          </div>
+          <div class="face back">
+            <button class="speak-mini" onclick="event.stopPropagation();speak(${JSON.stringify(c.es)})">🔊</button>
+            <div class="en">${esc(c.en)}</div>
+            <div class="note">${esc(c.note)}</div>
+            <div class="tap">tap to flip back</div>
+          </div>
+        </div>
+      </div>
+      <div class="row" style="justify-content:center">
+        <button class="btn ghost" onclick="prevCard()" ${fidx===0?"disabled":""}>← Prev</button>
+        <button class="btn gold" onclick="markCard(1)">😬 Still learning</button>
+        <button class="btn" onclick="markCard(3)">😎 Got it</button>
+      </div>
+      <p class="tip" style="text-align:center;margin-top:10px">“Got it” banks it as learned · “Still learning” keeps it in rotation.</p>
+    </div>`;
+  // auto-play the Spanish on show
+  speak(c.es);
+}
+function flip(){ $("#flash").classList.toggle("flip"); }
+function prevCard(){ if(fidx>0){fidx--; renderFlash();} }
+function markCard(box){
+  const c = fdeck[fidx];
+  store.seen[c.es] = Math.max(store.seen[c.es]||0, box); save();
+  if(fidx < fdeck.length-1){ fidx++; renderFlash(); }
+  else finishDeck();
+}
+function finishDeck(){
+  $("#main").innerHTML = `<div class="card" style="text-align:center">
+    <h2 style="justify-content:center">¡Lo lograste! 🎉</h2>
+    <p class="sub">You finished the deck. ¡Bacano!</p>
+    <div class="row" style="justify-content:center">
+      <button class="btn coral" onclick="viewFlashDecks()">More decks</button>
+      <button class="btn" onclick="go('quiz')">Test yourself in the Quiz →</button>
+    </div></div>`;
+}
+
+/* ===================== QUIZ ===================== */
+let quizQs=[], qidx=0, qScoreThis=0;
+function viewQuiz(){
+  // build 10 questions from cards: given EN, pick ES (and vice versa)
+  const pool = shuffle(allCards());
+  quizQs = pool.slice(0, Math.min(10,pool.length)).map(card=>{
+    const askEs = Math.random()<.5;
+    const distract = shuffle(allCards().filter(c=>c.es!==card.es)).slice(0,3);
+    const opts = shuffle([card, ...distract]);
+    return {
+      q: askEs? `What does “${card.es}” mean?` : `How do you say “${card.en}”?`,
+      sub: askEs? card.note : "",
+      opts: opts.map(o=>({label: askEs? o.en : o.es, correct: o.es===card.es, speakable: askEs?null:o.es})),
+      speakOnShow: askEs? card.es : null,
+    };
+  });
+  qidx=0; qScoreThis=0; renderQuiz();
+}
+function renderQuiz(){
+  if(qidx>=quizQs.length) return finishQuiz();
+  const q=quizQs[qidx];
+  $("#main").innerHTML = `
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <h2>✅ Quiz</h2><span class="pill">${qidx+1} / ${quizQs.length}</span>
+      </div>
+      <div class="progress"><i style="width:${Math.round(100*qidx/quizQs.length)}%"></i></div>
+      <p style="font-size:1.12rem;font-weight:700;color:var(--navy);margin:14px 0 4px">
+        ${esc(q.q)} ${q.speakOnShow?`<button class="btn ghost" style="padding:4px 10px" onclick="speak(${JSON.stringify(q.speakOnShow)})">🔊</button>`:""}
+      </p>
+      ${q.sub?`<p class="tip">${esc(q.sub)}</p>`:""}
+      <div id="opts" style="margin-top:10px">
+        ${q.opts.map((o,i)=>`<button class="opt" data-i="${i}" onclick="answer(${i})">${esc(o.label)}</button>`).join("")}
+      </div>
+      <div id="qfeed"></div>
+    </div>`;
+  if(q.speakOnShow) speak(q.speakOnShow);
+}
+function answer(i){
+  const q=quizQs[qidx];
+  const btns=[...document.querySelectorAll("#opts .opt")];
+  btns.forEach((b,j)=>{ b.disabled=true;
+    if(q.opts[j].correct) b.classList.add("correct");
+    if(j===i && !q.opts[i].correct) b.classList.add("wrong");
+  });
+  const ok=q.opts[i].correct;
+  if(ok) qScoreThis++;
+  store.quizTotal++; if(ok) store.quizCorrect++; save();
+  const sp = q.opts.find(o=>o.correct).speakable;
+  if(sp) speak(sp);
+  $("#qfeed").innerHTML = `
+    <div class="feedback ${ok?'ok':'no'}">
+      ${ok? "¡Correcto! 👏" : "Casi — la respuesta correcta está marcada en verde."}
+    </div>
+    <button class="btn coral" style="margin-top:10px" onclick="qidx++;renderQuiz()">
+      ${qidx<quizQs.length-1?"Next →":"See results →"}
+    </button>`;
+}
+function finishQuiz(){
+  const pct=Math.round(100*qScoreThis/quizQs.length);
+  $("#main").innerHTML = `<div class="card" style="text-align:center">
+    <h2 style="justify-content:center">Resultado: ${qScoreThis}/${quizQs.length} (${pct}%)</h2>
+    <p class="sub">${pct>=80?"¡Erda, qué crack! 🌟":pct>=50?"¡Vas bien, sigue así! 💪":"Tranquilo — repite las flashcards y vuelve. 📚"}</p>
+    <div class="row" style="justify-content:center">
+      <button class="btn coral" onclick="viewQuiz()">Play again</button>
+      <button class="btn ghost" onclick="go('flash')">Back to flashcards</button>
+    </div></div>`;
+}
+
+/* ===================== ESCUCHAR Y HABLAR ===================== */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let lsCards=[], lsi=0, recog=null;
+function viewHabla(){
+  lsCards = shuffle(allCards()); lsi=0; renderHabla();
+}
+function norm(s){return s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-zñ ]/g,"").replace(/\s+/g," ").trim();}
+function similarity(a,b){
+  a=norm(a).split(" "); b=norm(b).split(" ");
+  const setB=new Set(b); let hit=0; a.forEach(w=>{if(setB.has(w))hit++;});
+  return Math.round(100*hit/Math.max(a.length,1));
+}
+function renderHabla(){
+  const c=lsCards[lsi];
+  const supported = !!SR;
+  $("#main").innerHTML = `
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <h2>🎤 Escuchar y hablar</h2><span class="pill teal">${lsi+1}/${lsCards.length}</span>
+      </div>
+      <p class="sub">Listen, then say it out loud. The bot compares what it heard to the target.</p>
+      <div class="ls-word">${esc(c.es)}</div>
+      <div class="ls-en">${esc(c.en)}</div>
+      <div class="row" style="justify-content:center">
+        <button class="btn gold" onclick="speak(${JSON.stringify(c.es)},.8)">🔊 Hear it (slow)</button>
+        <button class="btn ghost" onclick="speak(${JSON.stringify(c.es)},1)">🔊 Normal speed</button>
+      </div>
+      <div style="margin:14px 0 6px">
+        ${supported
+          ? `<button class="btn coral" id="micBtn" onclick="startListen()" style="width:100%">🎙️ Hold the mic — tap & speak</button>`
+          : `<div class="feedback no">Speech recognition isn't available in this browser. Use <b>Chrome</b> or <b>Edge</b> to grade your pronunciation. You can still listen with 🔊 above.</div>`}
+      </div>
+      <div class="heard" id="heard">${supported?"…your speech will appear here":""}</div>
+      <div id="lsfeed"></div>
+      <div class="row" style="justify-content:space-between;margin-top:14px">
+        <button class="btn ghost" onclick="if(lsi>0){lsi--;renderHabla()}" ${lsi===0?"disabled":""}>← Prev</button>
+        <button class="btn" onclick="if(lsi<lsCards.length-1){lsi++;renderHabla()}">Skip / Next →</button>
+      </div>
+    </div>`;
+  speak(c.es,.85);
+}
+function startListen(){
+  if(!SR) return;
+  const c=lsCards[lsi];
+  recog = new SR(); recog.lang = esVoice?.lang?.startsWith("es")? esVoice.lang : "es-ES";
+  recog.interimResults=false; recog.maxAlternatives=3;
+  $("#micBtn").textContent="🎙️ Escuchando… habla ahora";
+  $("#heard").textContent="…";
+  recog.start();
+  recog.onresult = e=>{
+    let best=0, heard="";
+    for(const alt of e.results[0]){
+      const s=similarity(c.es, alt.transcript);
+      if(s>=best){best=s; heard=alt.transcript;}
+    }
+    $("#heard").textContent = `“${heard}”`;
+    const pass = best>=60;
+    if(pass){ store.spoken++; save(); }
+    $("#lsfeed").innerHTML = `
+      <div class="feedback ${pass?'ok':'no'}" style="margin-top:10px">
+        Match: <span class="${pass?'score-good':'score-bad'}">${best}%</span> —
+        ${pass? "¡Bien hecho! Tu pronunciación se entiende. 👏" : "Casi. Escucha de nuevo (🔊) y vuelve a intentar."}
+        ${pass?`<div style="margin-top:8px"><button class="btn coral" onclick="if(lsi<lsCards.length-1){lsi++;renderHabla()}else viewHabla()">Next phrase →</button></div>`:""}
+      </div>`;
+    $("#micBtn").textContent="🎙️ Try again";
+  };
+  recog.onerror = ev=>{
+    $("#heard").textContent="(couldn't catch that)";
+    $("#micBtn").textContent="🎙️ Tap & speak";
+  };
+  recog.onend = ()=>{ if($("#micBtn")) $("#micBtn").textContent="🎙️ Tap & speak"; };
+}
+
+/* ===================== CONVERSACIÓN ===================== */
+function viewChatPick(){
+  $("#main").innerHTML = `
+    <div class="card">
+      <h2>💬 Conversación</h2>
+      <p class="sub">Roleplay a real Cartagena moment. Choose a guided reply or type your own — the bot reacts. ${store.apiKey?'<span class="pill teal">AI free-chat ON</span>':''}</p>
+      <div class="grid">
+        ${Object.entries(SCENARIOS).map(([k,s])=>`
+          <div class="deck-tile" onclick="startScene('${k}')">
+            <div class="t" style="font-size:1.05rem">${esc(s.title)}</div>
+            <div class="c">${esc(s.intro)}</div>
+          </div>`).join("")}
+        ${store.apiKey?`<div class="deck-tile" onclick="startFreeChat()" style="background:linear-gradient(135deg,#ffe7d6,#fff)">
+            <div class="t" style="font-size:1.05rem">🤖 Charla libre (AI)</div>
+            <div class="c">Open-ended chat. The AI tutor stays in costeño Spanish and gently corrects you.</div>
+          </div>`:""}
+      </div>
+      ${store.apiKey?"":`<p class="tip" style="margin-top:12px">💡 Want open-ended conversation? Add an AI key on the <a class="link" href="#" onclick="go('inicio');return false">Inicio</a> tab.</p>`}
+    </div>`;
+}
+let scene=null, sceneKey=null, node=null;
+function startScene(k){
+  sceneKey=k; scene=SCENARIOS[k]; node=scene.start;
+  chatLog=[{who:"sys",text:scene.intro}];
+  pushNpc(scene.nodes[node].npc);
+  renderScene();
+}
+let chatLog=[];
+function pushNpc(t){ chatLog.push({who:"npc",name:scene?.npcName||"Bot",text:t, speak:t}); }
+function renderScene(){
+  const n=scene.nodes[node];
+  $("#main").innerHTML = `
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <button class="btn ghost" onclick="viewChatPick()">← Scenes</button>
+        <span class="pill">${esc(scene.title)}</span>
+      </div>
+      <div class="chat" id="chat">${renderBubbles()}</div>
+      ${n.done? `
+        <div class="feedback ok" style="margin-top:10px">✅ ¡Escena completada! Lo hiciste muy bien.</div>
+        <div class="row" style="margin-top:10px"><button class="btn coral" onclick="startScene('${sceneKey}')">Replay</button>
+          <button class="btn ghost" onclick="viewChatPick()">Other scenes</button></div>`
+      : `
+        <p class="hintline">💡 ${esc(n.hint||"")}</p>
+        <div id="choices">
+          ${(n.options||[]).map((o,i)=>`<button class="opt" onclick="chooseOpt(${i})">${esc(o.text)} <span style="opacity:.5">🔊</span></button>`).join("")}
+        </div>
+        <div class="typed">
+          <input id="freeIn" placeholder="…or type your own reply in Spanish" onkeydown="if(event.key==='Enter')typeReply()">
+          <button class="btn" onclick="typeReply()">Send</button>
+        </div>`}
+    </div>`;
+  scrollChat();
+  const last=chatLog[chatLog.length-1];
+  if(last?.who==="npc") speak(last.text,.95);
+}
+function renderBubbles(){
+  return chatLog.map(m=>{
+    if(m.who==="sys") return `<div class="bubble sys">${esc(m.text)}</div>`;
+    const who = m.who==="me"? "Tú" : (m.name||"Bot");
+    const play = m.who==="npc"? ` <span class="play" onclick="speak(${JSON.stringify(m.text)})">🔊</span>`:"";
+    return `<div class="bubble ${m.who}"><div class="who">${esc(who)}</div>${esc(m.text)}${play}</div>`;
+  }).join("");
+}
+function scrollChat(){ const c=$("#chat"); if(c) c.scrollTop=c.scrollHeight; }
+function advance(nextKey){
+  node=nextKey; pushNpc(scene.nodes[node].npc); renderScene();
+}
+function chooseOpt(i){
+  const o=scene.nodes[node].options[i];
+  chatLog.push({who:"me",text:o.text});
+  advance(o.next);
+}
+function typeReply(){
+  const v=$("#freeIn").value.trim(); if(!v) return;
+  chatLog.push({who:"me",text:v});
+  const opts=scene.nodes[node].options||[];
+  const nv=norm(v);
+  // keyword match to best option
+  let best=null,score=0;
+  opts.forEach(o=>{ const s=(o.keywords||[]).reduce((a,k)=>a+(nv.includes(norm(k))?1:0),0);
+    if(s>score){score=s;best=o;} });
+  if(best && score>0){ advance(best.next); }
+  else {
+    // no match — gentle nudge, stay on node
+    chatLog.push({who:"npc",name:scene.npcName,text:"Mmm, no te entendí bien, mi amor. Mira las opciones de abajo 👇 o intenta otra vez."});
+    renderScene();
+  }
+}
+
+/* ---- Optional AI free chat ---- */
+let freeLog=[];
+function startFreeChat(){
+  freeLog=[]; chatLog=[{who:"sys",text:"Charla libre con tu tutor costeño. Escribe en español (o spanglish) — te responde y te corrige con cariño."}];
+  chatLog.push({who:"npc",name:"Tutor",text:"¡Quihúbo, mi llave! Soy tu tutor de español costeño. Cuéntame: ¿qué hiciste hoy?",speak:true});
+  scene={title:"🤖 Charla libre (AI)",npcName:"Tutor"};
+  renderFreeChat();
+}
+function renderFreeChat(){
+  $("#main").innerHTML = `
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <button class="btn ghost" onclick="viewChatPick()">← Scenes</button>
+        <span class="pill teal">🤖 AI tutor</span>
+      </div>
+      <div class="chat" id="chat">${renderBubbles()}</div>
+      <div class="typed">
+        <input id="freeIn" placeholder="Escribe en español…" onkeydown="if(event.key==='Enter')sendFree()">
+        <button class="btn" id="sendBtn" onclick="sendFree()">Send</button>
+      </div>
+      <p class="tip" style="margin-top:8px">Powered by your saved API key. Stays in costeño Spanish; corrects you in [brackets].</p>
+    </div>`;
+  scrollChat();
+  const last=chatLog[chatLog.length-1];
+  if(last?.who==="npc"&&last.speak) speak(last.text,.95);
+}
+async function sendFree(){
+  const inp=$("#freeIn"); const v=inp.value.trim(); if(!v) return;
+  chatLog.push({who:"me",text:v}); freeLog.push({role:"user",content:v});
+  inp.value=""; $("#sendBtn").disabled=true;
+  chatLog.push({who:"npc",name:"Tutor",text:"…"}); renderFreeChat();
+  try{
+    const res = await fetch("https://api.anthropic.com/v1/messages",{
+      method:"POST",
+      headers:{
+        "content-type":"application/json",
+        "x-api-key":store.apiKey,
+        "anthropic-version":"2023-06-01",
+        "anthropic-dangerous-direct-browser-access":"true",
+      },
+      body:JSON.stringify({
+        model:"claude-haiku-4-5-20251001",
+        max_tokens:300,
+        system:"Eres un tutor amable de español costeño (Cartagena, Colombia). Responde SIEMPRE en español sencillo y natural de la costa caribeña, usando jerga costeña cuando sea apropiado (bacano, llave, ajá, mi amor, vaina). Mantén respuestas cortas (2-4 frases). Si el estudiante comete un error, primero responde de forma natural a lo que dijo, y al final agrega una corrección breve entre corchetes así: [corrección: ...]. El nivel del estudiante es básico, así que habla claro.",
+        messages:freeLog,
+      }),
+    });
+    const data=await res.json();
+    const text = data?.content?.[0]?.text || ("(error: "+(data?.error?.message||"sin respuesta")+")");
+    chatLog[chatLog.length-1]={who:"npc",name:"Tutor",text,speak:true};
+    freeLog.push({role:"assistant",content:text});
+  }catch(err){
+    chatLog[chatLog.length-1]={who:"npc",name:"Tutor",text:"(No pude conectar con la IA. Revisa tu API key o tu conexión. La charla guiada sí funciona sin internet.)"};
+  }
+  $("#sendBtn").disabled=false; renderFreeChat();
+}
+
+/* ===================== GRAMÁTICA ===================== */
+function viewGram(){
+  $("#main").innerHTML = `
+    <div class="card">
+      <h2>📘 Gramática y acento costeño</h2>
+      <p class="sub">Short, practical lessons tuned to how people actually speak in Cartagena. Tap to expand; reveal drill answers with the button.</p>
+      ${LESSONS.map((l,li)=>`
+        <details class="lesson">
+          <summary>${esc(l.title)} <span style="opacity:.5">▾</span></summary>
+          <div class="lesson-body">
+            ${l.body.map(p=>`<p>${mdBold(p)}</p>`).join("")}
+            <p style="font-weight:700;color:var(--navy);margin-top:12px">Mini-drill</p>
+            ${l.drill.map((d,di)=>`
+              <div class="drill" id="dr-${li}-${di}">
+                <div class="q">❓ ${esc(d.q)}</div>
+                <div class="a">✅ ${esc(d.a)}</div>
+                <button class="btn ghost" style="padding:5px 11px;margin-top:6px;font-size:.8rem"
+                  onclick="document.getElementById('dr-${li}-${di}').classList.add('show');this.remove()">Reveal answer</button>
+              </div>`).join("")}
+          </div>
+        </details>`).join("")}
+    </div>`;
+}
+function mdBold(s){ return esc(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>"); }
+
+/* ===================== ESCRIBIR ===================== */
+let wi=0;
+function viewEscribir(){
+  const w=WRITING[wi];
+  $("#main").innerHTML = `
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <h2>✍️ Escribir</h2><span class="pill">${wi+1}/${WRITING.length}</span>
+      </div>
+      <p style="font-size:1.05rem;font-weight:700;color:var(--navy);margin:8px 0">${esc(w.prompt)}</p>
+      <p class="tip">Hints: ${w.hints.map(h=>`<span class="pill" style="margin:2px">${esc(h)}</span>`).join(" ")}</p>
+      <textarea id="wbox" placeholder="Escribe aquí en español…"></textarea>
+      <div class="row" style="margin-top:10px">
+        <button class="btn coral" onclick="checkWriting()">Check my answer</button>
+        <button class="btn ghost" onclick="showSample()">Show a sample</button>
+        <button class="btn ghost" onclick="wi=(wi+1)%WRITING.length;viewEscribir()">Next prompt →</button>
+      </div>
+      <div id="wfeed"></div>
+    </div>`;
+}
+function checkWriting(){
+  const w=WRITING[wi]; const txt=norm($("#wbox").value);
+  if(!txt){ $("#wfeed").innerHTML=`<div class="feedback no">Escribe algo primero 🙂</div>`; return; }
+  const results=w.check.map(c=>({ok:c.has.some(h=>txt.includes(norm(h))),msg:c.msg}));
+  const passed=results.filter(r=>r.ok).length;
+  const all=passed===results.length;
+  $("#wfeed").innerHTML=`
+    <div class="feedback ${all?'ok':'no'}">
+      <b>${all?"¡Muy bien! 🎉 Cumpliste todo.":`Vas por buen camino — ${passed}/${results.length} listos.`}</b>
+      ${results.map(r=>`<div class="checkitem">${r.ok?"✅":"⬜"} ${esc(r.msg)}</div>`).join("")}
+      <div style="margin-top:8px"><button class="btn ghost" style="padding:5px 11px" onclick="showSample()">Compare with a sample</button></div>
+    </div>`;
+}
+function showSample(){
+  const w=WRITING[wi];
+  $("#wfeed").innerHTML=`<div class="feedback ok">
+    <b>Sample answer:</b><br>“${esc(w.sample)}”
+    <button class="btn ghost" style="padding:4px 10px;margin-left:8px" onclick="speak(${JSON.stringify(w.sample)})">🔊</button>
+  </div>`;
+}
+
+/* ===================== PWA: installable on phones ===================== */
+(function(){
+  try{
+    const icon = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='108' fill='%23ff6b5e'/%3E%3Ctext x='256' y='340' font-size='280' text-anchor='middle' font-family='sans-serif'%3E%F0%9F%8C%B4%3C/text%3E%3C/svg%3E";
+    const manifest = {
+      name:"Costeño — Cartagena Spanish", short_name:"Costeño",
+      start_url:".", scope:".", display:"standalone",
+      background_color:"#fff8ee", theme_color:"#ff6b5e",
+      icons:[{src:icon, sizes:"512x512", type:"image/svg+xml", purpose:"any"}]
+    };
+    const blob = new Blob([JSON.stringify(manifest)], {type:"application/manifest+json"});
+    const link = document.createElement("link");
+    link.rel = "manifest"; link.href = URL.createObjectURL(blob);
+    document.head.appendChild(link);
+  }catch(e){/* harmless if blocked from file:// */}
+})();
+
+/* ===================== boot ===================== */
+renderNav(); route();
+</script>
+</body>
+</html>
