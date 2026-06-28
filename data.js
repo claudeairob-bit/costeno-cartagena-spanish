@@ -189,6 +189,27 @@ const DECKS = {
       { es: "el vallenato", en: "vallenato (accordion folk music)", note: "Caribbean Colombia's other big sound, alongside champeta & salsa.", cat: "noche" },
     ],
   },
+  trabajo: {
+    title: "Trabajo y plata (Work & money)",
+    emoji: "💼",
+    cards: [
+      { es: "el trabajo", en: "work / the job", note: "'Tengo un buen trabajo' = I have a good job. Also 'el empleo'.", cat: "trabajo" },
+      { es: "el sueldo", en: "salary / paycheck", note: "'Me pagan el sueldo los viernes' = I get paid on Fridays.", cat: "trabajo" },
+      { es: "ahorrar", en: "to save (money)", note: "'Hay que ahorrar' = You have to save. Key life advice on the coast.", cat: "trabajo" },
+      { es: "gastar", en: "to spend (money)", note: "'No gastes toda la plata' = Don't spend all the money.", cat: "trabajo" },
+      { es: "el negocio", en: "the business / deal", note: "'Tengo un negocio propio' = I have my own business.", cat: "trabajo" },
+      { es: "trabajar por cuenta propia", en: "to be self-employed / freelance", note: "Very common on the coast — many sell, fish, or drive motos.", cat: "trabajo" },
+      { es: "el gasto", en: "the expense / spending", note: "'Los gastos del mes' = monthly expenses.", cat: "trabajo" },
+      { es: "la deuda", en: "the debt", note: "'No me gusta deber plata' = I don't like owing money.", cat: "trabajo" },
+      { es: "invertir", en: "to invest", note: "'Voy a invertir en un negocio' = I'm going to invest in a business.", cat: "trabajo" },
+      { es: "el presupuesto", en: "the budget", note: "'Tengo mi presupuesto claro' = I have my budget figured out.", cat: "trabajo" },
+      { es: "el ingreso", en: "income / earnings", note: "Formal word. 'Mis ingresos mensuales' = my monthly income.", cat: "trabajo" },
+      { es: "los ahorros", en: "savings", note: "'Tengo ahorros pa' el futuro' = I have savings for the future.", cat: "trabajo" },
+      { es: "la vivienda", en: "housing / rent", note: "'La vivienda está cara' = housing is expensive.", cat: "trabajo" },
+      { es: "el rebusque", en: "hustling / making ends meet", note: "Costeño/Colombian: doing whatever it takes to earn. 'Vivir del rebusque'.", cat: "trabajo" },
+      { es: "¿En qué trabaja?", en: "What do you do for work?", note: "Respectful (usted). Casual with a friend: '¿En qué trabajas?'", cat: "trabajo" },
+    ],
+  },
 };
 
 /* ---------- GRAMMAR / ACCENT LESSONS ---------- */
@@ -444,6 +465,49 @@ const SCENARIOS = {
       },
     },
   },
+  hablando_trabajo: {
+    title: "💼 Hablando de trabajo",
+    intro: "A friendly neighbor asks what you do for work. Practice talking about income and savings in costeño Spanish.",
+    npcName: "Vecino",
+    start: "pregunta",
+    nodes: {
+      pregunta: {
+        npc: "¡Quihúbo! ¿En qué trabaja usted por acá?",
+        hint: "He's asking what you do. Tell him you work online or run your own business.",
+        options: [
+          { text: "Trabajo por internet, soy freelance.", next: "internet", keywords: ["internet", "freelance", "trabajo", "online", "computador", "digital"] },
+          { text: "Tengo mi propio negocio.", next: "negocio", keywords: ["negocio", "propio", "empresa", "trabajo"] },
+        ],
+      },
+      internet: {
+        npc: "¡Erda! ¿Y eso paga bien? Aquí hay un poco de gente que trabaja así.",
+        hint: "He's impressed — tell him your income covers expenses AND lets you save.",
+        options: [
+          { text: "Sí, me alcanza para los gastos y para ahorrar.", next: "ahorro", keywords: ["sí", "bien", "gano", "alcanza", "ahorro", "gastos"] },
+        ],
+      },
+      negocio: {
+        npc: "¡Bacano, manito! ¿Y qué vende o hace?",
+        hint: "He asks what you sell or do. Tell him you offer digital services.",
+        options: [
+          { text: "Ofrezco servicios digitales a clientes en el exterior.", next: "ahorro", keywords: ["servicios", "vendo", "digital", "ofrezco", "exterior", "cliente"] },
+        ],
+      },
+      ahorro: {
+        npc: "¡Qué nota! Yo también trato de ahorrar, pero la vaina está difícil. ¿Algún consejo, llave?",
+        hint: "He asks for savings advice. Share a tip about making a weekly budget!",
+        options: [
+          { text: "Hago un presupuesto cada semana y ahorro el veinte por ciento.", next: "cierre", keywords: ["presupuesto", "semana", "ahorro", "veinte", "porcentaje", "organizar"] },
+        ],
+      },
+      cierre: {
+        npc: "¡Ajá, qué bacano! 'La plata hay que cuidarla', como dice mi abuela. Gracias, llave. ¡Nos pillamos! 💰",
+        hint: "Great advice! He quotes his grandmother: 'you have to look after your money'. Scene done!",
+        options: [],
+        done: true,
+      },
+    },
+  },
 };
 
 /* ---------- WRITING PROMPTS ---------- */
@@ -500,6 +564,24 @@ const WRITING = [
     check: [
       { has: ["favorita", "gusta", "encanta"], msg: "States a preference" },
       { has: ["porque", "ya que", "sabros", "rica", "buena"], msg: "Gives a reason" },
+    ],
+  },
+  {
+    prompt: "Describe your weekly budget: what you earn, your biggest expense, and how much you save.",
+    hints: ["'Gano... a la semana' (I earn... a week)", "'Mi gasto más grande es...' (My biggest expense is...)", "'Ahorro... cada semana' (I save... each week)"],
+    sample: "Gano novecientos dólares a la semana. Mi gasto más grande es la vivienda. Ahorro ciento ochenta dólares cada semana para el futuro.",
+    check: [
+      { has: ["gano", "sueldo", "ingreso", "gana"], msg: "Mentions earnings" },
+      { has: ["ahorro", "guardo", "ahorra", "ahorrar"], msg: "Mentions saving money" },
+    ],
+  },
+  {
+    prompt: "Explain a side hustle or business idea to a Cartagena friend — what would you do and why?",
+    hints: ["'Quiero montar un negocio de...' (I want to start a business in...)", "'Creo que se puede ganar bien' (I think you can earn well)", "'Voy a empezar ahorita mismo' (I'm going to start right now)"],
+    sample: "Quiero montar un negocio de guía turístico en Cartagena. Creo que se puede ganar bien porque hay muchos turistas. Voy a empezar a estudiar la historia de la ciudad.",
+    check: [
+      { has: ["negocio", "trabajo", "idea", "montar", "emprender"], msg: "Mentions a business or work idea" },
+      { has: ["ganar", "plata", "dinero", "ingreso", "gana"], msg: "Mentions earning potential" },
     ],
   },
 ];

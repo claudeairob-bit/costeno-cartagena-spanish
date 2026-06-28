@@ -255,6 +255,7 @@ const TABS = [
   ["chat","💬 Conversación"],
   ["gram","📘 Gramática"],
   ["escribir","✍️ Escribir"],
+  ["plata","💰 Plata & Trabajo"],
 ];
 let current = "inicio";
 function renderNav(){
@@ -265,7 +266,7 @@ function renderNav(){
 function route(){
   speechSynthesis?.cancel();
   ({inicio:viewInicio, flash:viewFlashDecks, quiz:viewQuiz, habla:viewHabla,
-    chat:viewChatPick, gram:viewGram, escribir:viewEscribir}[current])();
+    chat:viewChatPick, gram:viewGram, escribir:viewEscribir, plata:viewPlata}[current])();
 }
 
 /* ===================== INICIO ===================== */
@@ -798,6 +799,133 @@ function showSample(){
     <b>Sample answer:</b><br>“${esc(w.sample)}”
     <button class="btn ghost" style="padding:4px 10px;margin-left:8px" onclick="speak(${JSON.stringify(w.sample)})">🔊</button>
   </div>`;
+}
+
+/* ===================== PLATA & TRABAJO ===================== */
+const INCOME_WEEKLY = 900;
+const BUDGET_CATS = [
+  { label:"Vivienda",        en:"Housing / Rent",        emoji:"🏠", pct:25, color:"#1aa6a0" },
+  { label:"Comida",          en:"Food / Groceries",      emoji:"🍽️", pct:15, color:"#ff6b5e" },
+  { label:"Transporte",      en:"Transport",             emoji:"🚌", pct:10, color:"#f0a921" },
+  { label:"Servicios",       en:"Utilities / Bills",     emoji:"💡", pct:8,  color:"#7b61ff" },
+  { label:"Salud",           en:"Health",                emoji:"🏥", pct:7,  color:"#2e9e5b" },
+  { label:"Diversión",       en:"Fun / Entertainment",   emoji:"🎉", pct:10, color:"#e84d40" },
+  { label:"Fondo emergencia",en:"Emergency Fund",        emoji:"🛡️", pct:5,  color:"#173b4f" },
+  { label:"Ahorro",          en:"Savings",               emoji:"💰", pct:20, color:"#0f7d78" },
+];
+
+const INCOME_OPPORTUNITIES = [
+  { title:"Enseñar inglés",    en:"Teach English online",           emoji:"📚",
+    detail:"$15–25/hr on iTalki, Preply, or Cambly. No degree required to start part-time.",
+    words:["enseñar","el alumno","la clase","aprender","el horario"] },
+  { title:"Trabajo freelance", en:"Freelance (design, writing, dev)",emoji:"💻",
+    detail:"Sell a skill on Upwork or Fiverr. Earn in USD while living on local costs.",
+    words:["el cliente","el proyecto","entregar","cobrar","el contrato"] },
+  { title:"Guía turístico",    en:"Tour guide in Cartagena",         emoji:"🗺️",
+    detail:"English-speaking guides earn strong tips in USD. Learn the walled city's history.",
+    words:["la visita guiada","el tour","la historia","la muralla"] },
+  { title:"Venta de comidas",  en:"Food prep & delivery",            emoji:"🍱",
+    detail:"Prep and sell costeño classics — arepas de huevo and patacones travel well.",
+    words:["vender","preparar","el pedido","el domicilio","sabroso"] },
+  { title:"Contenido digital", en:"Social media / content creator",  emoji:"📱",
+    detail:"Grow a page around Cartagena life or language learning. Monetize with links and brand deals.",
+    words:["el contenido","la publicación","los seguidores","monetizar"] },
+];
+
+function viewPlata(){
+  const monthly       = Math.round(INCOME_WEEKLY * 52 / 12);
+  const savingsWeekly = Math.round(INCOME_WEEKLY * 0.20);
+  const savingsMonthly= Math.round(savingsWeekly * 52 / 12);
+  const savingsAnnual = savingsWeekly * 52;
+
+  const budgetRows = BUDGET_CATS.map(b => {
+    const amt  = Math.round(INCOME_WEEKLY * b.pct / 100);
+    const mAmt = Math.round(amt * 52 / 12);
+    return `
+      <div style="margin:12px 0">
+        <div class="row" style="justify-content:space-between;margin-bottom:5px">
+          <span style="font-weight:700;color:var(--navy);cursor:pointer" onclick="speak(${JSON.stringify(b.label)})" title="tap to hear">
+            ${b.emoji} ${b.label}
+            <span style="font-weight:400;color:var(--muted);font-size:.82rem"> · ${b.en}</span>
+          </span>
+          <span style="font-weight:800;color:${b.color}">$${amt}/wk</span>
+        </div>
+        <div class="progress" style="height:14px">
+          <i style="width:${b.pct}%;background:${b.color}"></i>
+        </div>
+        <div style="font-size:.76rem;color:var(--muted);text-align:right;margin-top:3px">
+          ~$${mAmt}/mes &nbsp;·&nbsp; <b>${b.pct}%</b>
+        </div>
+      </div>`;
+  }).join("");
+
+  const oppCards = INCOME_OPPORTUNITIES.map(o => `
+    <div style="background:#fff;border:1px solid var(--line);border-radius:14px;padding:15px;margin-bottom:10px;border-left:4px solid var(--teal)">
+      <div class="row" style="gap:10px;align-items:flex-start">
+        <span style="font-size:1.6rem">${o.emoji}</span>
+        <div style="flex:1">
+          <div style="font-weight:700;color:var(--navy)">${o.title}</div>
+          <div style="color:var(--muted);font-size:.82rem;margin:2px 0 6px">${o.en}</div>
+          <div style="font-size:.88rem;margin-bottom:9px">${o.detail}</div>
+          <div class="row" style="gap:6px;flex-wrap:wrap">
+            ${o.words.map(w=>`<span class="pill teal" onclick="speak(${JSON.stringify(w)})" style="cursor:pointer" title="tap to hear">🔊 ${esc(w)}</span>`).join("")}
+          </div>
+        </div>
+      </div>
+    </div>`).join("");
+
+  $("#main").innerHTML = `
+    <div class="card">
+      <h2>💰 Plata & Presupuesto</h2>
+      <p class="sub">Your $900/week income planner — with costeño vocabulary for every category. Tap any Spanish word to hear it.</p>
+
+      <div style="background:linear-gradient(120deg,var(--navy),var(--teal-d));color:#fff;border-radius:16px;padding:20px 22px;margin-bottom:20px">
+        <div style="font-size:.75rem;opacity:.75;text-transform:uppercase;letter-spacing:.6px;margin-bottom:4px">Ingreso semanal · Weekly income</div>
+        <div style="font-size:2.6rem;font-weight:900;line-height:1.1">$900<span style="font-size:1rem;font-weight:400;opacity:.8"> / semana</span></div>
+        <div style="font-size:.88rem;opacity:.85;margin-top:6px">
+          ~$${monthly.toLocaleString()}/mes &nbsp;·&nbsp; ~$${(INCOME_WEEKLY*52).toLocaleString()}/año
+        </div>
+      </div>
+
+      <h2 style="margin-bottom:8px">📊 Distribuye tu plata</h2>
+      <p class="sub">Tap any Spanish label to hear it spoken. 20% savings rule applied by default.</p>
+      ${budgetRows}
+      <div style="background:#fff6e3;border:1px dashed var(--gold);border-radius:11px;padding:12px 14px;margin-top:14px;font-size:.88rem">
+        <b>Consejo costeño:</b>
+        <span onclick="speak('No bote la plata, mi amor')" style="cursor:pointer"> 🔊 "No bote la plata, mi amor"</span>
+        — don't waste your money!
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>🏦 Meta de ahorro (Savings goal)</h2>
+      <p class="sub">Saving 20% of $900/week builds serious momentum. Aquí los números:</p>
+      <div class="row" style="gap:10px;margin:12px 0 16px;flex-wrap:wrap">
+        <div class="stat"><b style="color:var(--teal-d)">$${savingsWeekly}</b><span>semanal / weekly</span></div>
+        <div class="stat"><b style="color:var(--teal-d)">$${savingsMonthly.toLocaleString()}</b><span>mensual / monthly</span></div>
+        <div class="stat"><b style="color:var(--teal-d)">$${savingsAnnual.toLocaleString()}</b><span>anual / yearly</span></div>
+      </div>
+      <div style="background:#e2f6f4;border-radius:12px;padding:14px 16px;font-size:.9rem">
+        <b>Frases de ahorro — tap to hear:</b>
+        <ul style="margin:8px 0 0 18px;line-height:2.2">
+          <li onclick="speak('Estoy ahorrando para el futuro')" style="cursor:pointer">🔊 <b>Estoy ahorrando para el futuro</b> <span style="color:var(--muted);font-size:.84rem">— I'm saving for the future</span></li>
+          <li onclick="speak('Tengo un fondo de emergencia')" style="cursor:pointer">🔊 <b>Tengo un fondo de emergencia</b> <span style="color:var(--muted);font-size:.84rem">— I have an emergency fund</span></li>
+          <li onclick="speak('La plata hay que hacerla trabajar')" style="cursor:pointer">🔊 <b>La plata hay que hacerla trabajar</b> <span style="color:var(--muted);font-size:.84rem">— Money needs to work for you</span></li>
+          <li onclick="speak('Voy a invertir mis ahorros')" style="cursor:pointer">🔊 <b>Voy a invertir mis ahorros</b> <span style="color:var(--muted);font-size:.84rem">— I'm going to invest my savings</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>📈 Oportunidades de ingreso extra</h2>
+      <p class="sub">Ways to grow beyond $900/week — with the Spanish vocabulary for each. Tap any 🔊 chip to hear it.</p>
+      ${oppCards}
+      <div class="row" style="margin-top:8px;gap:10px">
+        <button class="btn" onclick="go('flash')">Study trabajo vocabulary →</button>
+        <button class="btn ghost" onclick="go('chat')">Practice in a conversation</button>
+      </div>
+    </div>
+  `;
 }
 
 /* ===================== PWA: installable on phones ===================== */
